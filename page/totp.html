@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Two-Factor Authentication - ALwaf</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #020b18;
+      --bg-secondary: #030e22;
+      --accent: #00c8ff;
+      --accent2: #0062ff;
+      --success: #00ff8c;
+      --danger: #ff3a3a;
+      --text: #c8e8ff;
+      --text-dim: rgba(200, 232, 255, 0.6);
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0, 100, 255, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(3, 14, 34, 0.95), rgba(2, 11, 24, 0.95));
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.1rem;
+      text-align: center;
+      letter-spacing: 4px;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(0, 200, 255, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--bg-primary);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 200, 255, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 200, 255, 0.1);
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .alert-error {
+      background: rgba(255, 58, 58, 0.1);
+      border: 1px solid rgba(255, 58, 58, 0.3);
+      color: var(--danger);
+    }
+
+    .alert-success {
+      background: rgba(0, 255, 140, 0.1);
+      border: 1px solid rgba(0, 255, 140, 0.3);
+      color: var(--success);
+    }
+
+    .alert-show { display: block; }
+
+    .qr-container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      margin: 20px 0;
+    }
+
+    .qr-container img {
+      display: block;
+    }
+
+    .scratch-tokens {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .scratch-tokens h4 {
+      color: var(--danger);
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    .scratch-tokens p {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+    }
+
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .token {
+      background: rgba(255, 58, 58, 0.1);
+      border: 1px solid rgba(255, 58, 58, 0.3);
+      border-radius: 5px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: var(--danger);
+    }
+
+    .steps {
+      text-align: left;
+      margin: 20px 0;
+      padding: 15px;
+      background: rgba(0, 200, 255, 0.05);
+      border-radius: 10px;
+    }
+
+    .steps li {
+      margin: 8px 0;
+      padding-left: 10px;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="logo">ALWAF</div>
+      
+      <div class="alert alert-error" id="errorAlert"></div>
+      <div class="alert alert-success" id="successAlert"></div>
+
+      <!-- Step 1: Setup (when not enabled) -->
+      <div id="setupStep">
+        <h2>Enable Two-Factor Authentication</h2>
+        <p style="color: var(--text-dim); margin-bottom: 20px;">
+          Protect your dashboard with an extra layer of security
+        </p>
+        
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" id="username" placeholder="Enter admin username">
+        </div>
+
+        <button class="btn btn-primary" onclick="generateSecret()">Generate Secret</button>
+      </div>
+
+      <!-- Step 2: QR Code Display -->
+      <div id="qrStep" class="hidden">
+        <h2>Scan QR Code</h2>
+        <p style="color: var(--text-dim); margin-bottom: 15px;">
+          Scan this QR code with your authenticator app
+        </p>
+        
+        <div class="qr-container">
+          <img id="qrImage" src="" alt="QR Code">
+        </div>
+
+        <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 20px;">
+          Or enter this secret manually:<br>
+          <code id="manualSecret" style="color: var(--accent); letter-spacing: 2px;"></code>
+        </p>
+
+        <div class="input-group">
+          <label>Verification Code</label>
+          <input type="text" id="verifyCode" placeholder="000000" maxlength="6">
+        </div>
+
+        <button class="btn btn-primary" onclick="verifyAndEnable()">Verify & Enable</button>
+        <button class="btn btn-secondary" onclick="showSetup()">Back</button>
+      </div>
+
+      <!-- Step 3: Backup Codes -->
+      <div id="backupStep" class="hidden">
+        <h2>Backup Codes</h2>
+        <p style="color: var(--text-dim); margin-bottom: 15px;">
+          Save these backup codes. Each can only be used once!
+        </p>
+
+        <div class="scratch-tokens">
+          <h4>Emergency Backup Codes</h4>
+          <p>If you lose access to your authenticator, use one of these codes.</p>
+          <div class="token-grid" id="backupCodes"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="completeSetup()">I've Saved My Codes</button>
+      </div>
+
+      <!-- Step 4: Login (when enabled) -->
+      <div id="loginStep" class="hidden">
+        <h2>Two-Factor Authentication</h2>
+        <p style="color: var(--text-dim); margin-bottom: 20px;">
+          Enter the 6-digit code from your authenticator app
+        </p>
+
+        <div class="input-group">
+          <label>Verification Code</label>
+          <input type="text" id="loginCode" placeholder="000000" maxlength="6">
+        </div>
+
+        <button class="btn btn-primary" onclick="verifyLogin()">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUsername = '';
+    let tempSecret = '';
+    let scratchTokens = [];
+
+    async function generateSecret() {
+      const username = document.getElementById('username').value.trim();
+      if (!username) {
+        showError('Please enter a username');
+        return;
+      }
+
+      try {
+        const resp = await fetch('/api/auth/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username })
+        });
+        const data = await resp.json();
+
+        if (data.qr) {
+          currentUsername = username;
+          tempSecret = data.secret;
+          document.getElementById('qrImage').src = data.qr;
+          document.getElementById('manualSecret').textContent = data.secret;
+          showQR();
+        } else {
+          showError('Failed to generate secret');
+        }
+      } catch (e) {
+        showError('Connection error');
+      }
+    }
+
+    async function verifyAndEnable() {
+      const code = document.getElementById('verifyCode').value.trim();
+      if (!code || code.length !== 6) {
+        showError('Please enter a 6-digit code');
+        return;
+      }
+
+      try {
+        const resp = await fetch('/api/auth/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            username: currentUsername, 
+            code,
+            secret: tempSecret,
+            action: 'enable'
+          })
+        });
+        const data = await resp.json();
+
+        if (data.success) {
+          scratchTokens = data.scratch_tokens || [];
+          showBackupCodes();
+        } else {
+          showError('Invalid code. Please try again.');
+        }
+      } catch (e) {
+        showError('Verification failed');
+      }
+    }
+
+    function showBackupCodes() {
+      document.getElementById('setupStep').classList.add('hidden');
+      document.getElementById('qrStep').classList.add('hidden');
+      document.getElementById('backupStep').classList.remove('hidden');
+      document.getElementById('backupCodes').classList.remove('hidden');
+
+      const grid = document.getElementById('backupCodes');
+      grid.innerHTML = scratchTokens.map(t => `<div class="token">${t}</div>`).join('');
+    }
+
+    function completeSetup() {
+      window.location.href = '/dashboard';
+    }
+
+    function showSetup() {
+      document.getElementById('setupStep').classList.remove('hidden');
+      document.getElementById('qrStep').classList.add('hidden');
+      document.getElementById('backupStep').classList.add('hidden');
+    }
+
+    function showQR() {
+      document.getElementById('setupStep').classList.add('hidden');
+      document.getElementById('qrStep').classList.remove('hidden');
+      document.getElementById('backupStep').classList.add('hidden');
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorAlert');
+      el.textContent = msg;
+      el.classList.add('alert-show');
+      setTimeout(() => el.classList.remove('alert-show'), 5000);
+    }
+
+    function showSuccess(msg) {
+      const el = document.getElementById('successAlert');
+      el.textContent = msg;
+      el.classList.add('alert-show');
+      setTimeout(() => el.classList.remove('alert-show'), 5000);
+    }
+  </script>
+</body>
+</html>

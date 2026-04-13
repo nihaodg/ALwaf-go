@@ -50,6 +50,11 @@ func (app *App) registerRoutes() {
 	app.mux.HandleFunc("/init", handlers.InitPageHandler)
 	app.mux.HandleFunc("/settings", handlers.SettingsPageHandler)
 
+	app.mux.HandleFunc("/totp", handlers.TOTPStatusHandler)
+	app.mux.HandleFunc("/api/auth/setup", handlers.TOTPSetupHandler)
+	app.mux.HandleFunc("/api/auth/verify", handlers.TOTPVerifyHandler)
+	app.mux.HandleFunc("/api/auth/disable", handlers.TOTPDisableHandler)
+
 	app.mux.HandleFunc("/health", handlers.HealthCheckHandler)
 	app.mux.HandleFunc("/config", handlers.GetConfigHandler)
 

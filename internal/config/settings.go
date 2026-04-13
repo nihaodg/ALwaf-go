@@ -52,6 +52,10 @@ type SecurityConfig struct {
 	ChallengeSecret string   `mapstructure:"challenge_secret"`
 	CORSOrigins     []string `mapstructure:"cors_origins"`
 	HostForward     bool     `mapstructure:"host_forward"`
+	HTTPSEnabled    bool     `mapstructure:"https_enabled"`
+	HTTPSPort       int      `mapstructure:"https_port"`
+	TOTPDashboard   bool     `mapstructure:"totp_dashboard"`
+	TOTPIssuer      string   `mapstructure:"totp_issuer"`
 }
 
 type DashboardConfig struct {
@@ -121,6 +125,10 @@ func Load(configPath string) error {
 	viper.SetDefault("security.challenge_secret", "default-secret-change-in-production")
 	viper.SetDefault("security.cors_origins", []string{"*"})
 	viper.SetDefault("security.host_forward", false)
+	viper.SetDefault("security.https_enabled", false)
+	viper.SetDefault("security.https_port", 8443)
+	viper.SetDefault("security.totp_dashboard", false)
+	viper.SetDefault("security.totp_issuer", "ALwaf-go")
 	viper.SetDefault("dashboard.path", "/dashboard")
 	viper.SetDefault("proxy.target_url", "http://127.0.0.1:8081")
 

@@ -27,6 +27,10 @@ security:
   cors_origins:
     - "*"
   host_forward: false
+  https_enabled: false
+  https_port: 8443
+  totp_dashboard: false
+  totp_issuer: "ALwaf-go"
 
 dashboard:
   path: "/dashboard"
