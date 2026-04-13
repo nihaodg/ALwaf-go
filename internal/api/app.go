@@ -7,6 +7,7 @@ import (
 	"biubo-waf/internal/core/engine"
 	"biubo-waf/internal/core/session"
 	"biubo-waf/internal/storage"
+	"biubo-waf/internal/websocket"
 	"net/http"
 )
 
@@ -56,6 +57,10 @@ func (app *App) registerRoutes() {
 	app.mux.HandleFunc("/rrweb/update", handlers.RRwebUpdateHandler)
 
 	app.mux.HandleFunc("/error", handlers.ErrorPageHandler)
+
+	app.mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+		websocket.ServeWS(w, r)
+	})
 }
 
 func (app *App) Handler() http.Handler {
