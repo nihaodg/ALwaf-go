@@ -1,0 +1,35 @@
+server:
+  host: "0.0.0.0"
+  port: 8080
+
+waf:
+  cache_ttl: 300
+  cache_gc_interval: 60
+  session_timeout: 3600
+  session_gc_interval: 300
+  log_retention_days: 7
+  log_auto_delete: true
+  log_retain: ""
+
+llm:
+  api_key: ""
+  api_url: "https://api.openai.com/v1/chat/completions"
+  model: "gpt-4"
+  timeout: 30
+
+storage:
+  db_root: "./data"
+  template_root: "./templates"
+  page_root: "./page"
+
+security:
+  challenge_secret: "default-secret-change-in-production"
+  cors_origins:
+    - "*"
+  host_forward: false
+
+dashboard:
+  path: "/dashboard"
+
+proxy:
+  target_url: "http://127.0.0.1:8081"

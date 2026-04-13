@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biubo WAF - Web Application Firewall</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #020b18;
+      --bg-secondary: #030e22;
+      --accent: #00c8ff;
+      --accent2: #0062ff;
+      --accent-glow: rgba(0, 200, 255, 0.4);
+      --text: #c8e8ff;
+      --text-dim: rgba(200, 232, 255, 0.6);
+      --success: #00ff8c;
+      --warning: #ffd700;
+      --danger: #ff3a3a;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(0, 100, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(0, 200, 255, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 60px var(--accent-glow);
+      margin-bottom: 10px;
+      letter-spacing: 4px;
+    }
+
+    .subtitle {
+      font-size: 1.4rem;
+      color: var(--text-dim);
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 8px 20px;
+      background: rgba(0, 255, 140, 0.1);
+      border: 1px solid rgba(0, 255, 140, 0.3);
+      border-radius: 50px;
+      font-size: 0.9rem;
+      color: var(--success);
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(3, 14, 34, 0.9) 0%, rgba(2, 11, 24, 0.9) 100%);
+      border: 1px solid rgba(0, 200, 255, 0.15);
+      border-radius: 16px;
+      padding: 30px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(0, 200, 255, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 200, 255, 0.15);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, rgba(0, 200, 255, 0.2) 0%, rgba(0, 98, 255, 0.1) 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .card-text {
+      color: var(--text-dim);
+      line-height: 1.7;
+      font-size: 1rem;
+    }
+
+    .card-link {
+      display: inline-block;
+      margin-top: 15px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .card-link:hover {
+      color: var(--text);
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .features {
+      background: rgba(3, 14, 34, 0.5);
+      border: 1px solid rgba(0, 200, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 40px;
+    }
+
+    .features-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--accent);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      background: rgba(0, 200, 255, 0.05);
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-item:hover {
+      background: rgba(0, 200, 255, 0.1);
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .feature-text {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .quick-start {
+      background: linear-gradient(135deg, rgba(0, 200, 255, 0.1) 0%, rgba(0, 98, 255, 0.05) 100%);
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      border-radius: 20px;
+      padding: 40px;
+    }
+
+    .quick-start-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--accent);
+    }
+
+    .code-block {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .code-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .code-label {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    code {
+      font-family: 'Consolas', 'Monaco', monospace;
+      color: var(--success);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .logo {
+        font-size: 2.5rem;
+      }
+      
+      .container {
+        padding: 20px 15px;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+      
+      .features, .quick-start {
+        padding: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="logo">BIUBO WAF</h1>
+      <p class="subtitle">Intelligent Web Application Firewall</p>
+      <div class="status-badge">
+        <span>System Online</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">🛡️</div>
+        <h3 class="card-title">Dashboard</h3>
+        <p class="card-text">View real-time attack monitoring, global attack visualization, and security statistics.</p>
+        <a href="/dashboard" class="card-link">Open Dashboard →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h3 class="card-title">Statistics</h3>
+        <p class="card-text">View attack type distribution, top attackers, and traffic analysis reports.</p>
+        <a href="/dashboard/stats" class="card-link">View Stats →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3 class="card-title">Access Logs</h3>
+        <p class="card-text">Browse detailed access logs, filter by attack type, and export reports.</p>
+        <a href="/dashboard/logs" class="card-link">View Logs →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <h3 class="card-title">Configuration</h3>
+        <p class="card-text">Initialize WAF settings, configure protection rules, and manage security policies.</p>
+        <a href="/init" class="card-link">Configure →</a>
+      </div>
+    </div>
+
+    <div class="features">
+      <h2 class="features-title">Core Protection Features</h2>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-icon">🔍</div>
+          <span class="feature-text">Dual-Path Detection (Regex + LLM)</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🌍</div>
+          <span class="feature-text">Global Attack Visualization</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🚫</div>
+          <span class="feature-text">Automatic IP Blocking</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⏱️</div>
+          <span class="feature-text">JS Challenge Response</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📹</div>
+          <span class="feature-text">Session Recording (rrweb)</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🔄</div>
+          <span class="feature-text">Whitelist / Blacklist</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-start">
+      <h2 class="quick-start-title">Quick Start Guide</h2>
+      
+      <div class="code-block">
+        <div class="code-label">1. Configure your backend server</div>
+        <code>proxy.target_url: "http://127.0.0.1:8081"</code>
+      </div>
+      
+      <div class="code-block">
+        <div class="code-label">2. Test attack detection</div>
+        <code>curl "http://localhost:8080/?id=1' OR '1'='1"</code>
+      </div>
+      
+      <div class="code-block">
+        <div class="code-label">3. View blocked requests</div>
+        <code>curl http://localhost:8080/dashboard/logs</code>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>Biubo WAF v1.0.0 | Built with Go</p>
+      <p><a href="https://github.com/BiuboWAF" target="_blank">GitHub</a> | <a href="/health">Health Check</a></p>
+    </footer>
+  </div>
+</body>
+</html>

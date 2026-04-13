@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biubo WAF - Settings</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #020b18;
+      --bg-secondary: #030e22;
+      --accent: #00c8ff;
+      --accent2: #0062ff;
+      --accent-glow: rgba(0, 200, 255, 0.4);
+      --text: #c8e8ff;
+      --text-dim: rgba(200, 232, 255, 0.6);
+      --success: #00ff8c;
+      --warning: #ffd700;
+      --danger: #ff3a3a;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(0, 100, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(0, 200, 255, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-dim);
+      font-size: 1.1rem;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(3, 14, 34, 0.95) 0%, rgba(2, 11, 24, 0.95) 100%);
+      border: 1px solid rgba(0, 200, 255, 0.15);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(0, 200, 255, 0.2);
+    }
+
+    .form-input::placeholder {
+      color: rgba(200, 232, 255, 0.3);
+    }
+
+    .form-hint {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    .form-hint a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .form-hint a:hover {
+      text-decoration: underline;
+    }
+
+    select.form-input {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2300c8ff' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 15px center;
+      padding-right: 40px;
+    }
+
+    .btn {
+      padding: 14px 32px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: var(--bg-primary);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 200, 255, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      margin-left: 12px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 200, 255, 0.1);
+    }
+
+    .btn-group {
+      display: flex;
+      margin-top: 30px;
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      margin-left: 15px;
+    }
+
+    .status-enabled {
+      background: rgba(0, 255, 140, 0.1);
+      border: 1px solid rgba(0, 255, 140, 0.3);
+      color: var(--success);
+    }
+
+    .status-disabled {
+      background: rgba(255, 58, 58, 0.1);
+      border: 1px solid rgba(255, 58, 58, 0.3);
+      color: var(--danger);
+    }
+
+    .status-indicator::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-enabled::before {
+      background: var(--success);
+    }
+
+    .status-disabled::before {
+      background: var(--danger);
+    }
+
+    .alert {
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .alert-success {
+      background: rgba(0, 255, 140, 0.1);
+      border: 1px solid rgba(0, 255, 140, 0.3);
+      color: var(--success);
+    }
+
+    .alert-error {
+      background: rgba(255, 58, 58, 0.1);
+      border: 1px solid rgba(255, 58, 58, 0.3);
+      color: var(--danger);
+    }
+
+    .alert-show {
+      display: block;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      background: rgba(0, 200, 255, 0.05);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .feature-item::before {
+      content: '✓';
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+    }
+
+    .test-result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .test-success {
+      background: rgba(0, 255, 140, 0.1);
+      border: 1px solid rgba(0, 255, 140, 0.3);
+    }
+
+    .test-error {
+      background: rgba(255, 58, 58, 0.1);
+      border: 1px solid rgba(255, 58, 58, 0.3);
+      color: var(--danger);
+    }
+
+    .test-show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">← Back to Home</a>
+
+    <header class="header">
+      <h1 class="logo">⚙️ Settings</h1>
+      <p class="subtitle">Configure Biubo WAF Protection</p>
+    </header>
+
+    <div class="alert alert-success" id="successAlert">
+      Settings saved successfully!
+    </div>
+
+    <div class="alert alert-error" id="errorAlert">
+      Failed to save settings. Please try again.
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        🤖 AI Analysis (LLM)
+        <span class="status-indicator status-disabled" id="llmStatus">Disabled</span>
+      </h2>
+
+      <div class="form-group">
+        <label class="form-label">OpenAI API Key</label>
+        <input type="password" class="form-input" id="apiKey" placeholder="sk-..." autocomplete="off">
+        <p class="form-hint">
+          Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Dashboard</a>
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Model</label>
+        <select class="form-input" id="model">
+          <option value="gpt-4o">GPT-4o (Recommended)</option>
+          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+          <option value="gpt-4">GPT-4</option>
+          <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Fast)</option>
+        </select>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-item">SQL Injection Detection</div>
+        <div class="feature-item">XSS Attack Analysis</div>
+        <div class="feature-item">Command Injection</div>
+        <div class="feature-item">SSRF Detection</div>
+        <div class="feature-item">Path Traversal</div>
+        <div class="feature-item">Attack Chain Analysis</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+        <button class="btn btn-secondary" onclick="testConnection()">Test Connection</button>
+      </div>
+
+      <div class="test-result" id="testResult"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🛡️ Protection Settings</h2>
+
+      <div class="form-group">
+        <label class="form-label">Challenge Secret</label>
+        <input type="text" class="form-input" id="challengeSecret" placeholder="Your secret key">
+        <p class="form-hint">Used for JS Challenge validation. Change only if necessary.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">📡 Backend Server</h2>
+
+      <div class="form-group">
+        <label class="form-label">Target URL</label>
+        <input type="text" class="form-input" id="targetUrl" placeholder="http://127.0.0.1:8081">
+        <p class="form-hint">The backend server that WAF will forward requests to.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_API = '';
+
+    async function loadSettings() {
+      try {
+        const resp = await fetch(`${BASE_API}/info/biubo/setting`);
+        const data = await resp.json();
+        
+        if (data.llm_enabled) {
+          document.getElementById('llmStatus').className = 'status-indicator status-enabled';
+          document.getElementById('llmStatus').textContent = 'Enabled';
+        }
+
+        const configResp = await fetch(`${BASE_API}/config`);
+        const config = await configResp.json();
+        
+        document.getElementById('targetUrl').value = config.proxy_url || '';
+      } catch (e) {
+        console.error('Failed to load settings:', e);
+      }
+    }
+
+    async function saveSettings() {
+      const apiKey = document.getElementById('apiKey').value;
+      const model = document.getElementById('model').value;
+      const challengeSecret = document.getElementById('challengeSecret').value;
+      const targetUrl = document.getElementById('targetUrl').value;
+
+      try {
+        const resp = await fetch('/init/site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            llm_api_key: apiKey,
+            llm_model: model,
+            challenge_secret: challengeSecret,
+            target_url: targetUrl
+          })
+        });
+
+        if (resp.ok) {
+          document.getElementById('successAlert').classList.add('alert-show');
+          setTimeout(() => {
+            document.getElementById('successAlert').classList.remove('alert-show');
+          }, 3000);
+        } else {
+          throw new Error('Save failed');
+        }
+      } catch (e) {
+        document.getElementById('errorAlert').classList.add('alert-show');
+        setTimeout(() => {
+          document.getElementById('errorAlert').classList.remove('alert-show');
+        }, 3000);
+      }
+    }
+
+    async function testConnection() {
+      const apiKey = document.getElementById('apiKey').value;
+      const model = document.getElementById('model').value;
+      const testResult = document.getElementById('testResult');
+
+      if (!apiKey) {
+        testResult.className = 'test-result test-error test-show';
+        testResult.textContent = 'Please enter an API key first.';
+        return;
+      }
+
+      testResult.className = 'test-result test-show';
+      testResult.textContent = 'Testing connection...';
+
+      try {
+        const resp = await fetch('/info/biubo/setting', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ test: true, api_key: apiKey, model: model })
+        });
+
+        testResult.className = 'test-result test-success test-show';
+        testResult.textContent = 'Connection successful! LLM is ready to use.';
+      } catch (e) {
+        testResult.className = 'test-result test-error test-show';
+        testResult.textContent = 'Connection failed. Please check your API key.';
+      }
+    }
+
+    loadSettings();
+  </script>
+</body>
+</html>
